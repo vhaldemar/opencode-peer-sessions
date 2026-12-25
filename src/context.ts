@@ -24,11 +24,17 @@ export function options(ctx: ContextOfPlugin): Options {
   }
 }
 
+/** The name of the first version of the plugin: the directory and four signs of the id. */
+function oldNameOf(ctx: ContextOfPlugin, sessionID: string): string {
+  return `${basename(ctx.location?.directory ?? "session")}-${sessionID.slice(4, 8)}`
+}
+
 /** The name of a session without one of its own: the directory and the beginning of its id. */
 export function nameOf(ctx: ContextOfPlugin, sessionID: string): string {
   const own = options(ctx).name
   if (own !== undefined) return own
-  return `${basename(ctx.location?.directory ?? "session")}-${sessionID.slice(4, 8)}`
+  // Six signs of the id: four were seen to coincide for two sessions of one directory.
+  return `${basename(ctx.location?.directory ?? "session")}-${sessionID.slice(4, 10)}`
 }
 
 /**
@@ -42,7 +48,7 @@ export function announceSession(ctx: ContextOfPlugin, sessionID: string, title: 
     const known = yield* readPeer(ctx, sessionID)
     const peer: Peer = {
       sessionID,
-      name: known?.name ?? nameOf(ctx, sessionID),
+      name: known === undefined || known.name === oldNameOf(ctx, sessionID) ? nameOf(ctx, sessionID) : known.name,
       title: title ?? known?.title ?? null,
       directory: ctx.location?.directory ?? "",
       busy,

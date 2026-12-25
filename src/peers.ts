@@ -1,11 +1,22 @@
 /** Peers as the model sees them, and how a letter finds its receiver. */
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import { type ContextOfPlugin, nameOf } from "./context.ts"
 import { type Peer, listPeers } from "./registry.ts"
 
 /** The peers of a session: the other sessions that showed life, the freshest first. */
 export function others(ctx: ContextOfPlugin, self: string): Effect.Effect<Peer[]> {
-  return Effect.map(listPeers(ctx, Date.now()), (peers) => peers.filter((peer) => peer.sessionID !== self))
+  return Effect.gen(function* () {
+    const peers = (yield* listPeers(ctx, Date.now())).filter((peer) => peer.sessionID !== self)
+    // The title is taken from OpenCode for a session whose record has none.
+    const titled = yield* Effect.forEach(peers, (peer) =>
+      peer.title === null
+        ? Effect.map(Effect.option(ctx.session.get({ sessionID: peer.sessionID as never })), (found) =>
+            Option.isSome(found) && found.value.title ? { ...peer, title: found.value.title } : peer,
+          )
+        : Effect.succeed(peer),
+    )
+    return titled
+  })
 }
 
 export function describe(peers: ReadonlyArray<Peer>): string {
