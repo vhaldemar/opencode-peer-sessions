@@ -79,15 +79,13 @@ export function rename(ctx: ContextOfPlugin, sessionID: string, name: string): E
 /**
  * Says something to the user of a session. The feed shows it by its
  * description, as it shows a letter; the text is what the model is given.
- * With `wake` false the message waits for the next turn of the session
- * instead of starting one, so the command does not spend a turn of the model.
  */
 export function notice(ctx: ContextOfPlugin, sessionID: string, text: string, wake: boolean): Effect.Effect<unknown, unknown> {
   return ctx.session.synthetic({
     sessionID: sessionID as never,
     text,
-    // The feed shows the whole description, with the lines of the text.
-    description: text.replace(/^\[[^\n]*\]\n/, ""),
+    // Nothing in the feed: the user is answered by the model.
+    description: "",
     delivery: "queue",
     resume: wake,
   })

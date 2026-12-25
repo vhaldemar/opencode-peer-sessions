@@ -10,9 +10,9 @@ import { accept, drop } from "./mail.ts"
 import { describe, others } from "./peers.ts"
 import { type Letter, type Peer, readInbox } from "./registry.ts"
 
-// What a command says is shown to the user by the feed; the model reads the same text when it speaks next.
-const HEAD = "[the answer of the plugin peer-sessions to a command of the user; the user has seen it already]\n"
-const TAIL = ""
+// What a command says reaches the user when the model repeats it.
+const HEAD = "[notice from the plugin peer-sessions]\n"
+const TAIL = "\n\n---\nShow this to the user as it is and stop; do nothing else."
 
 function listLetters(letters: ReadonlyArray<Letter>): string {
   if (letters.length === 0) return "The queue of this session is empty."
@@ -41,7 +41,7 @@ function command(name: string, description: string, run: Run, ctx: ContextOfPlug
         const args = input.prompt.text.replace(new RegExp(`^/${name}\\s*`), "").trim()
         const done = yield* Effect.exit(run(sessionID, self, args))
         const text = Exit.isSuccess(done) ? done.value : `The command /${name} failed: ${String(done.cause)}`
-        yield* Effect.exit(notice(ctx, sessionID, `${HEAD}${text}${TAIL}`, false))
+        yield* Effect.exit(notice(ctx, sessionID, `${HEAD}${text}${TAIL}`, true))
       }),
   }
 }
