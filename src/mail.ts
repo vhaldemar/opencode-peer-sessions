@@ -25,6 +25,8 @@ export function give(ctx: ContextOfPlugin, receiver: Peer, letters: ReadonlyArra
         // While the receiver works, a letter reaches it at its next step; a
         // resting session starts a turn for it.
         delivery: receiver.busy ? "steer" : "queue",
+        // The feed of the session shows this description: the sender and the whole letter.
+        description: feedLine(one),
         metadata: { peerMessage: { from: one.from, fromName: one.fromName, id: one.id } },
       })
     }),
@@ -53,6 +55,11 @@ export function deliver(ctx: ContextOfPlugin, sender: Peer, receiver: Peer, text
     ])
     return { kind: "delivered", delivery: receiver.busy ? "steer" : "queue" } as const
   })
+}
+
+/** What the feed of the session shows for a letter: the sender and the whole letter. */
+function feedLine(one: Letter): string {
+  return `letter from "${one.fromName}":\n${one.text.trim()}`
 }
 
 /** `accept` takes everything, `auto` takes the letters of its own directory. */
