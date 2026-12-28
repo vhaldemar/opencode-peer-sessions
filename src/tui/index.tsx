@@ -5,8 +5,8 @@
  * - `/peers` and `/peers-inbox` open the window (`peers.tsx`): the other
  * sessions that are present, the name of this session and the messages
  * held for it;
- * - `/peer-name <name>` names this session; asked without a name, it asks
- * for one in a dialog of its own.
+ * - `/peer-name <name>` names this session; asked without a name, a dialog
+ * of its own says the name it has now and asks for a new one.
  *
  * Both are in the command palette (Ctrl+P). The server part is asked
  * through the contract (`src/rpc.ts`) and by nothing else.
@@ -65,10 +65,18 @@ export default Plugin.define({
         context.ui.toast.show({ message: "Open a session first: a name is given to a session", variant: "error" })
         return
       }
+      // Without a name the dialog says the name the session has now and offers to change it.
       let asked = given
       if (asked === undefined) {
-        asked = await context.ui.dialog.prompt({ title: "Name this session", description: "Other sessions address it by this name.", placeholder: "one word" })
-        if (asked === undefined || !life()) return
+        const known = await server.call<PeersAnswer>("list", { sessionID: session.sessionID }, life)
+        const now = known.ok && known.value.youAre !== null ? `This session is now named "${known.value.youAre}".` : "This session has no name yet."
+        asked = await context.ui.dialog.prompt({
+          title: "Name this session",
+          description: `${now} Other sessions address it by this name: one word.`,
+          placeholder: "one word",
+          value: known.ok ? (known.value.youAre ?? "") : "",
+        })
+        if (asked === undefined || asked.trim() === "" || !life()) return
       }
       const answer = await server.call<{ name: string; said?: string }>("rename", { sessionID: session.sessionID, directory: session.directory, name: asked }, life)
       if (!life()) return
