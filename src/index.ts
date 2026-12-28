@@ -4,9 +4,10 @@
  */
 import { Effect, Option } from "effect"
 import { Plugin } from "@opencode/plugin/effect"
-import { commands } from "./commands.ts"
+import { methods } from "./methods.ts"
 import { announceSession } from "./context.ts"
 import * as journal from "./journal.ts"
+import { PeerSessions } from "./rpc.ts"
 import { tools } from "./tools.ts"
 
 export default Plugin.define({
@@ -18,9 +19,8 @@ export default Plugin.define({
       yield* ctx.tool.transform((editor) => {
         for (const tool of tools(ctx)) editor.add(tool)
       })
-      yield* ctx.command.transform((editor) => {
-        for (const command of commands(ctx)) editor.add(command)
-      })
+      // The window of `/peers` (the interface part) asks through this contract.
+      yield* Effect.orDie(ctx.rpc.register(PeerSessions, methods(ctx)))
 
       // A sign of life of a session: its turn began or is going on. The
       // letters of the plugin wake the receiver the same way, and such a

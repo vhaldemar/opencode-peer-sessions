@@ -61,14 +61,14 @@ export function announceSession(ctx: ContextOfPlugin, sessionID: string, title: 
 }
 
 /** Gives a session the name its user chose; the name stays through every later refresh. */
-export function rename(ctx: ContextOfPlugin, sessionID: string, name: string): Effect.Effect<void, unknown> {
+export function rename(ctx: ContextOfPlugin, sessionID: string, name: string, directory?: string): Effect.Effect<void, unknown> {
   return Effect.gen(function* () {
     const known = yield* readPeer(ctx, sessionID)
     yield* announce(ctx, {
       sessionID,
       name,
       title: known?.title ?? null,
-      directory: ctx.location?.directory ?? "",
+      directory: known?.directory ?? directory ?? ctx.location?.directory ?? "",
       busy: known?.busy ?? false,
       updatedAt: known?.updatedAt ?? Date.now(),
       policy: known?.policy ?? options(ctx).inboundPolicy ?? "accept",
