@@ -13,7 +13,7 @@ export function journalPath(): string {
   const override = process.env.PEER_SESSIONS_LOG
   if (override !== undefined && override !== "") return override
   const data = process.env.XDG_DATA_HOME ?? join(process.env.HOME ?? "~", ".local", "share")
-  return join(data, "opencode", "log", "opencode-plugin-peer-sessions.log")
+  return join(data, "opencode", "log", "opencode-peer-sessions.log")
 }
 
 export function write(level: Level, message: string, fields: Record<string, unknown> = {}): Effect.Effect<void> {

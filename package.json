@@ -1,6 +1,6 @@
 {
-  "name": "opencode-plugin-peer-sessions",
-  "version": "0.0.1",
+  "name": "opencode-peer-sessions",
+  "version": "0.1.0",
   "private": true,
   "description": "OpenCode plugin: messages between equal sessions (no sub-agents)",
   "type": "module",

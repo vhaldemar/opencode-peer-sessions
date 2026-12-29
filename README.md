@@ -1,4 +1,4 @@
-# opencode-plugin-peer-sessions
+# opencode-peer-sessions
 
 Плагин для OpenCode: обмен сообщениями между **равноправными** сессиями одного сервера OpenCode (в разных каталогах одного сервера). Никаких суб-агентов и иерархии: любая сессия может назвать любую другую и отправить ей письмо.
 
@@ -16,11 +16,19 @@
 
 ## Установка
 
-В `opencode.json`:
+Из репозитория GitHub (пакет в npm не публикуется):
 
 ```json
 {
-  "plugins": [{ "package": "opencode-plugin-peer-sessions" }]
+  "plugins": [{ "package": "https://github.com/vhaldemar/opencode-peer-sessions" }]
+}
+```
+
+Или из локального каталога — в `opencode.json`:
+
+```json
+{
+  "plugins": [{ "package": "opencode-peer-sessions" }]
 }
 ```
 
@@ -36,7 +44,17 @@
 - SDK — `@opencode/plugin@2.5.1`, вход через `@opencode/plugin/effect` (`Plugin.define`, `Effect`).
 - `npm run typecheck`, `npm test`.
 - Стенд на настоящем OpenCode: `bash probe/run.sh` — изолированный сервер, модель без интеллекта и письмо между двумя сессиями.
-- Журнал плагина: переменная `PEER_SESSIONS_LOG` задаёт файл (по умолчанию `~/.local/share/opencode/log/opencode-plugin-peer-sessions.log`).
+- Журнал плагина: переменная `PEER_SESSIONS_LOG` задаёт файл (по умолчанию `~/.local/share/opencode/log/opencode-peer-sessions.log`).
+
+## Ограничения
+
+- Сессии одного сервера OpenCode: отдельные процессы `opencode` друг друга не видят.
+- Политики `auto`, `hold` и `refuse` проверены только модульными тестами.
+- Плагин проверен на OpenCode 2.5.1.
+
+## Лицензия
+
+MIT, см. [LICENSE](LICENSE). Заимствованные идеи и их лицензия — в [NOTICES](NOTICES).
 
 ## Что взято у [jkrandom-sudo/opencode-plugin-peers](https://github.com/jkrandom-sudo/opencode-plugin-peers)
 
