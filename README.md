@@ -24,11 +24,11 @@
 }
 ```
 
-Или из локального каталога — в `opencode.json`:
+Или из локального каталога:
 
 ```json
 {
-  "plugins": [{ "package": "opencode-peer-sessions" }]
+  "plugins": [{ "package": "/путь/к/opencode-peer-sessions" }]
 }
 ```
 
