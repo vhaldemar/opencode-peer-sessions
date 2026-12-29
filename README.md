@@ -1,22 +1,22 @@
 # opencode-peer-sessions
 
-Плагин для OpenCode: обмен сообщениями между **равноправными** сессиями одного сервера OpenCode (в разных каталогах одного сервера). Никаких суб-агентов и иерархии: любая сессия может назвать любую другую и отправить ей письмо.
+An OpenCode plugin: messages between **equal** sessions of one OpenCode server (in different directories of the same server). No sub-agents and no hierarchy: any session can name any other and send it a letter.
 
-## Как это работает
+## How it works
 
-- Каждая копия плагина (по одной на каталог) ведёт запись о своей сессии в общем storage плагина: имя, каталог, состояние (busy / idle), заголовок, время жизни, политику приёма. Сессия считается присутствующей 24 часа после последнего признака жизни.
-- Признаки жизни — хуки `session.prompt` (ход начался) и `experimental.idle` (ход закончился), а также вызов любого инструмента или команды плагина.
-- Инструменты модели:
-  - `peer_list` — список сессий, с которыми можно говорить.
-  - `peer_send` — письмо другой сессии. Пока получатель занят, письмо приходит ему на следующем шаге (`delivery: "steer"`); свободной сессии — новым ходом (`"queue"`). Доставка означает «письмо принято», а не «прочитано».
-- Политика приёма входящих (опция `inboundPolicy`): `accept` (по умолчанию), `auto` (только из своего каталога), `hold` (копить в очереди), `refuse`.
-- Команды пользователя (команды интерфейсной части: модель в них не участвует и ход не тратят):
-  - `/peers`, `/peers-inbox` — окно с другими сессиями, именем этой сессии и письмами, отложенными для неё. Внутри окна: `r` — спросить заново, `1`–`9` — пропустить отложенное письмо с этим номером в сессию, `d` — забыть все отложенные, `Esc` — закрыть.
-  - `/peer-name <name>` — имя этой сессии (одно слово до 64 знаков); без слова — диалог с полем ввода. Все три команды есть и в карусели команд (Ctrl+P).
+- Each copy of the plugin (one per directory) keeps a record of its session in the shared plugin storage: name, directory, state (busy / idle), title, time of last life and inbound policy. A session is present for 24 hours after its last sign of life.
+- The signs of life are the hooks `session.prompt` (a turn started) and `experimental.idle` (a turn ended), and any call of a tool or a command of the plugin.
+- Tools of the model:
+  - `peer_list` — the sessions this one can talk to.
+  - `peer_send` — a letter to another session. While the receiver is busy, the letter reaches it on its next step (`delivery: "steer"`); an idle session gets it as a new turn (`"queue"`). Delivered means "the letter is accepted", not "read".
+- The inbound policy (option `inboundPolicy`): `accept` (default), `auto` (only from the same directory), `hold` (kept in a queue), `refuse`.
+- User commands (commands of the interface part: the model takes no part in them and they spend no turn):
+  - `/peers`, `/peers-inbox` — a window with the other sessions, the name of this session and the messages held for it. Inside the window: `r` — ask again, `1`–`9` — pass the held message with that number to this session, `d` — forget all the held messages, `Esc` — close.
+  - `/peer-name <name>` — the name of this session (one word of up to 64 signs); without a name, a dialog that says the current name and asks for a new one. All three commands are in the command palette too (Ctrl+P).
 
-## Установка
+## Install
 
-Из репозитория GitHub (пакет в npm не публикуется):
+From the GitHub repository (the package is not published to npm):
 
 ```json
 {
@@ -24,52 +24,52 @@
 }
 ```
 
-Или из локального каталога:
+Or from a local directory:
 
 ```json
 {
-  "plugins": [{ "package": "/путь/к/opencode-peer-sessions" }]
+  "plugins": [{ "package": "/path/to/opencode-peer-sessions" }]
 }
 ```
 
-Опции плагина:
+Plugin options:
 
-| Опция | Значение |
+| Option | Meaning |
 |---|---|
-| `name` | имя, под которым другие сессии адресуют сессии этого каталога |
+| `name` | the name other sessions use to address the sessions of this directory |
 | `inboundPolicy` | `accept` \| `auto` \| `hold` \| `refuse` |
 
-## Разработка
+## Development
 
-- SDK — `@opencode/plugin@2.5.1`, вход через `@opencode/plugin/effect` (`Plugin.define`, `Effect`).
+- SDK — `@opencode/plugin@2.5.1`, entered through `@opencode/plugin/effect` (`Plugin.define`, `Effect`).
 - `npm run typecheck`, `npm test`.
-- Стенд на настоящем OpenCode: `bash probe/run.sh` — изолированный сервер, модель без интеллекта и письмо между двумя сессиями.
-- Журнал плагина: переменная `PEER_SESSIONS_LOG` задаёт файл (по умолчанию `~/.local/share/opencode/log/opencode-peer-sessions.log`).
+- The stand on a real OpenCode: `bash probe/run.sh` — an isolated server, a model without intelligence and one letter between two sessions.
+- The journal of the plugin: the variable `PEER_SESSIONS_LOG` sets the file (by default `~/.local/share/opencode/log/opencode-peer-sessions.log`).
 
-## Ограничения
+## Limitations
 
-- Сессии одного сервера OpenCode: отдельные процессы `opencode` друг друга не видят.
-- Политики `auto`, `hold` и `refuse` проверены только модульными тестами.
-- Плагин проверен на OpenCode 2.5.1.
+- Sessions of one OpenCode server: separate `opencode` processes do not see each other.
+- The policies `auto`, `hold` and `refuse` are verified by unit tests only.
+- The plugin is verified on OpenCode 2.5.1.
 
-## Лицензия
+## License
 
-MIT, см. [LICENSE](LICENSE). Заимствованные идеи и их лицензия — в [NOTICES](NOTICES).
+MIT, see [LICENSE](LICENSE). The borrowed ideas and their license are in [NOTICES](NOTICES).
 
-## Сравнение с [jkrandom-sudo/opencode-plugin-peers](https://github.com/jkrandom-sudo/opencode-plugin-peers)
+## Comparison with [jkrandom-sudo/opencode-plugin-peers](https://github.com/jkrandom-sudo/opencode-plugin-peers)
 
-Оба плагина дают независимым сессиям OpenCode обмениваться письмами без суб-агентов. Главное различие — версия OpenCode: этот плагин написан на интерфейсе плагинов OpenCode v2 (`@opencode/plugin`, проверен на 2.5.1), а opencode-plugin-peers — на прежнем интерфейсе (`@opencode-ai/plugin` 1.x).
+Both plugins let independent OpenCode sessions exchange letters without sub-agents. The main difference is the version of OpenCode: this plugin is written on the OpenCode v2 plugin interface (`@opencode/plugin`, verified on 2.5.1), and opencode-plugin-peers on the former one (`@opencode-ai/plugin` 1.x).
 
 | | opencode-plugin-peers | opencode-peer-sessions |
 |---|---|---|
-| Интерфейс плагинов OpenCode | прежний, `@opencode-ai/plugin` 1.x (объявлена поддержка от 1.18.0) | v2, `@opencode/plugin` (проверен на 2.5.1) |
-| Кто видит друг друга | Отдельные процессы `opencode` на одной машине | Сессии одного сервера OpenCode |
-| Дочерние сессии как адресаты | Да | Нет, только равноправные сессии |
-| Команды | Результат внутри сессии | Окно интерфейса, модель не участвует |
+| OpenCode plugin interface | former, `@opencode-ai/plugin` 1.x (support declared from 1.18.0) | v2, `@opencode/plugin` (verified on 2.5.1) |
+| Who sees whom | Separate `opencode` processes on one machine | Sessions of one OpenCode server |
+| Child sessions as addressees | Yes | No, equal sessions only |
+| Commands | The result inside the session | A window of the interface; the model takes no part |
 
-## Что взято у [jkrandom-sudo/opencode-plugin-peers](https://github.com/jkrandom-sudo/opencode-plugin-peers)
+## What is taken from [jkrandom-sudo/opencode-plugin-peers](https://github.com/jkrandom-sudo/opencode-plugin-peers)
 
-- Политика приёма входящих (`accept` / `auto` / `hold` / `refuse`) и очередь отложенных писем с командой просмотра.
-- Идея адресации по имени с проверкой неоднозначности.
+- The inbound policy (`accept` / `auto` / `hold` / `refuse`) and the queue of held messages with a command to look at it.
+- The idea of addressing by a name that must not be ambiguous.
 
-Файлы того проекта здесь не используются. Его лицензия — в [NOTICES](NOTICES).
+No file of that project is used here. Its license is in [NOTICES](NOTICES).
