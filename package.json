@@ -1,8 +1,8 @@
 {
   "name": "opencode-peer-sessions",
   "version": "0.1.0",
-  "private": true,
   "description": "OpenCode plugin: messages between equal sessions (no sub-agents)",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -11,21 +11,22 @@
   "files": [
     "src"
   ],
-  "license": "MIT",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
-  "dependencies": {
-    "@opencode/plugin": "^2.5.1",
-    "effect": "^4.1.0"
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.5.1",
+    "effect": ">=4.1.0"
   },
   "devDependencies": {
+    "@opencode/plugin": "2.5.1",
     "@opentui/core": "^0.8.4",
     "@opentui/solid": "^0.8.4",
     "@types/bun": "^1.4.5",
     "@types/node": "^22.0.0",
     "bun": "^1.5.0",
+    "effect": "4.1.0",
     "solid-js": "^1.9.21",
     "typescript": "^5.7.0"
   }
